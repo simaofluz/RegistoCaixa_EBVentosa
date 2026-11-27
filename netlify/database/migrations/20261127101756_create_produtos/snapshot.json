@@ -1,0 +1,119 @@
+{
+  "version": "8",
+  "dialect": "postgres",
+  "id": "c1fb6704-ee08-400a-8d6f-207ed1b376c7",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "isRlsEnabled": false,
+      "name": "produtos",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "produtos"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "nome",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "produtos"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "preco",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "produtos"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "imagem",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "produtos"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "tasquinhas",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "produtos"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "sopas",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "produtos"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "produtos_pkey",
+      "schema": "public",
+      "table": "produtos",
+      "entityType": "pks"
+    },
+    {
+      "value": "\"preco\" between 0 and 999999",
+      "name": "preco_em_centimos",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "produtos"
+    },
+    {
+      "value": "char_length(\"nome\") between 1 and 80",
+      "name": "nome_valido",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "produtos"
+    }
+  ],
+  "renames": []
+}
