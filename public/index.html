@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caixa de vendas — Escola da Ventosa</title>
+    <meta name="description" content="Caixa de vendas por evento com catálogo partilhado.">
+    <meta property="og:site_name" content="Comissão de Pais - Escola da Ventosa">
+    <meta property="og:title" content="Caixa de vendas — Escola da Ventosa">
+    <meta property="og:description" content="Caixa de vendas por evento.">
+    <link rel="stylesheet" href="caixa.css">
+    <script src="caixa.js" defer></script>
+</head>
+<body>
+    <div class="barra-caixa">
+        <button type="button" id="abrir-eventos" class="btn-secundario">Eventos</button>
+        <button type="button" id="abrir-editor" class="btn-secundario">Editar produtos</button>
+    </div>
+    <header class="cabecalho">
+        <p class="rotulo">Comissão de Pais - Escola da Ventosa</p>
+        <h1 id="titulo-caixa" aria-live="polite">Caixa de vendas</h1>
+        <p id="rotulo-evento-ativo" class="rotulo-evento-ativo" hidden>Evento ativo</p>
+    </header>
+    <main class="caixa">
+        <p id="evento-atual" class="evento-atual" role="status">A consultar o evento ativo…</p>
+        <p id="estado-catalogo" class="aviso" role="status"></p>
+        <button type="button" id="recarregar" class="btn-secundario" hidden>Tentar novamente</button>
+        <div class="grid-produtos" id="grelha-produtos"></div>
+    </main>
+    <noscript><p class="aviso">Ative o JavaScript para utilizar a caixa de vendas.</p></noscript>
+    <footer class="barra-total">
+        <div class="barra-conteudo">
+            <div class="total-texto">
+                <span>Total do pedido</span>
+                <output id="valor-total" aria-live="polite" aria-label="Total da venda">0,00 €</output>
+            </div>
+            <div class="acoes-venda">
+                <button type="button" id="limpar" class="btn-secundario" disabled>Limpar</button>
+                <button type="button" id="finalizar" class="btn-finalizar" disabled>Confirmar pedido</button>
+            </div>
+        </div>
+    </footer>
+    <template id="modelo-produto">
+        <article class="card-produto">
+            <img alt="" width="320" height="110" referrerpolicy="no-referrer" hidden>
+            <h2 class="nome-prod"></h2>
+            <p class="preco-prod"></p>
+            <div class="controles">
+                <button type="button" class="btn-acao menos" disabled>−</button>
+                <span class="qtd-num">0</span>
+                <button type="button" class="btn-acao mais">+</button>
+            </div>
+        </article>
+    </template>
+    <dialog id="resumo" aria-labelledby="titulo-resumo">
+        <h2 id="titulo-resumo">Confirmar venda</h2>
+        <p id="evento-resumo" class="subtitulo"></p>
+        <ul id="itens-resumo"></ul>
+        <div class="total-texto"><span>Total da venda:</span> <strong id="total-resumo"></strong></div>
+        <p id="estado-venda" class="aviso" role="status"></p>
+        <div class="acoes-resumo">
+            <button type="button" class="btn-secundario" id="voltar-pedido">Voltar ao pedido</button>
+            <button type="button" class="btn-finalizar" id="registar-venda">Registar venda</button>
+        </div>
+    </dialog>
+    <dialog id="eventos" aria-labelledby="titulo-eventos">
+        <div class="cabecalho-editor">
+            <h2 id="titulo-eventos">Eventos</h2>
+            <form method="dialog"><button class="btn-secundario">Fechar</button></form>
+        </div>
+        <p id="estado-eventos" class="estado-editor" role="status"></p>
+        <form id="form-evento" class="form-evento" hidden>
+            <label for="nome-evento">Nome do evento</label>
+            <input id="nome-evento" maxlength="80" required>
+            <label for="data-evento">Data</label>
+            <input id="data-evento" type="date" min="1000-01-01" max="9999-12-31" required>
+            <button class="btn-finalizar">Abrir evento</button>
+        </form>
+        <button type="button" id="fechar-evento" class="btn-secundario btn-fechar-evento" hidden>Fechar evento ativo</button>
+        <section id="historico-eventos" class="form-evento" hidden>
+            <label for="escolher-evento">Consultar resumo</label>
+            <select id="escolher-evento"></select>
+            <div class="acoes-evento">
+                <button type="button" id="atualizar-resumo" class="btn-secundario">Atualizar</button>
+                <button type="button" id="eliminar-evento" class="btn-secundario btn-remover">Eliminar evento</button>
+            </div>
+            <div id="totais-evento" aria-live="polite"></div>
+            <div class="tabela-evento">
+                <table id="produtos-evento" hidden>
+                    <thead><tr><th scope="col">Produto</th><th scope="col">Unid.</th><th scope="col">Valor</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+        <details id="eventos-eliminados" class="form-evento" hidden>
+            <summary>Eventos eliminados</summary>
+            <label for="escolher-eliminado">Evento a restaurar</label>
+            <select id="escolher-eliminado"></select>
+            <button type="button" id="restaurar-evento" class="btn-secundario">Restaurar evento</button>
+        </details>
+    </dialog>
+    <dialog id="confirmar-fecho-evento" aria-labelledby="titulo-confirmar-fecho" aria-describedby="mensagem-confirmar-fecho">
+        <h2 id="titulo-confirmar-fecho">Fechar evento?</h2>
+        <p id="mensagem-confirmar-fecho"></p>
+        <form method="dialog" class="acoes-resumo">
+            <button type="submit" value="cancelar" class="btn-secundario" autofocus>Cancelar</button>
+            <button type="submit" value="confirmar" class="btn-secundario btn-fechar-evento">Sim, fechar evento</button>
+        </form>
+    </dialog>
+    <dialog id="editor" aria-labelledby="titulo-editor">
+        <div class="cabecalho-editor">
+            <h2 id="titulo-editor">Editar produtos</h2>
+            <button type="button" id="fechar-editor" class="btn-secundario">Fechar</button>
+        </div>
+        <p class="subtitulo">O catálogo é partilhado. Qualquer pessoa com o link pode alterá-lo.</p>
+        <form id="form-produto">
+            <fieldset id="campos-produto" disabled>
+                <label for="escolher-produto">Produto a editar</label>
+                <select id="escolher-produto"></select>
+                <label for="nome-produto">Nome</label>
+                <input id="nome-produto" required maxlength="80">
+                <label for="preco-produto">Preço (€)</label>
+                <input id="preco-produto" inputmode="decimal" required maxlength="7" placeholder="Ex.: 2,50" aria-describedby="ajuda-preco">
+                <small id="ajuda-preco">Use até duas casas decimais.</small>
+                <label for="imagem-produto">Link da imagem (opcional)</label>
+                <input id="imagem-produto" type="url" inputmode="url" pattern="[Hh][Tt][Tt][Pp][Ss]://.+" maxlength="2048" placeholder="https://…" aria-describedby="ajuda-imagem">
+                <small id="ajuda-imagem">Cole um link público HTTPS que abra diretamente a imagem.</small>
+                <fieldset class="disponibilidade">
+                    <label><input type="checkbox" id="disponivel-venda" checked> Disponível para venda</label>
+                </fieldset>
+                <div class="acoes-editor">
+                    <button type="button" id="remover-produto" class="btn-secundario btn-remover" hidden>Remover</button>
+                    <button type="submit" id="guardar-produto" class="btn-finalizar">Adicionar produto</button>
+                </div>
+            </fieldset>
+            <p id="estado-editor" class="estado-editor" role="status"></p>
+            <button type="button" id="recarregar-editor" class="btn-secundario" hidden>Tentar novamente</button>
+        </form>
+    </dialog>
+</body>
+</html>
